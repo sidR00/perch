@@ -168,10 +168,10 @@
         <h2>Şifreniz yok mu?</h2>
         <p>Perch şu an sadece davetiyeli kapalı beta aşamasında. <br>Gelişmelerden haberdar olmak ve ilk test edenlerden biri olmak için listeye katılın.</p>
         
-        <div class="email-form">
-            <input type="email" id="emailInput" class="email-input" placeholder="E-posta adresiniz..." autocomplete="off">
-            <button class="email-submit-btn" onclick="joinWaitlist()">Listeye Katıl</button>
-        </div>
+        <form id="waitlistForm" action="https://formspree.io/f/xvzepayl" method="POST" class="email-form">
+            <input type="email" name="email" id="emailInput" class="email-input" placeholder="E-posta adresiniz..." required autocomplete="off">
+            <button type="submit" class="email-submit-btn">Listeye Katıl</button>
+        </form>
         <div class="success-message" id="waitlistSuccess">Talebiniz başarıyla alındı. Teşekkürler!</div>
     </section>
 
@@ -234,6 +234,8 @@
                 document.getElementById('errorMsg').style.display = 'none';
                 alert("Anahtar onaylandı! Perch indirmesi başlatılıyor...");
                 closeModal();
+                // BURAYA DAHA SONRA GITHUB RELEASES İNDİRME LİNKİNİ EKLEYECEĞİZ
+                // window.location.href = "INDİRME_LİNKİ";
             } else {
                 document.getElementById('errorMsg').style.display = 'block';
                 const box = document.getElementById('modalBox');
@@ -243,20 +245,27 @@
             }
         }
 
-        // ⭐️ Yeni E-posta Kayıt İşlemi
-        function joinWaitlist() {
-            const emailInput = document.getElementById('emailInput');
-            const successMsg = document.getElementById('waitlistSuccess');
-            
-            if(emailInput.value.trim() !== "" && emailInput.value.includes("@")) {
-                // Şimdilik sadece görsel bir tepki veriyoruz
-                emailInput.style.display = 'none';
-                document.querySelector('.email-submit-btn').style.display = 'none';
-                successMsg.style.display = 'block';
-            } else {
-                alert("Lütfen geçerli bir e-posta adresi girin.");
-            }
+        // Formspree AJAX Gönderimi (Sayfa yenilenmesini engeller)
+        var form = document.getElementById("waitlistForm");
+        async function handleSubmit(event) {
+            event.preventDefault();
+            var data = new FormData(event.target);
+            fetch(event.target.action, {
+                method: form.method,
+                body: data,
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                if (response.ok) {
+                    form.style.display = 'none';
+                    document.getElementById("waitlistSuccess").style.display = "block";
+                } else {
+                    alert("Bir hata oluştu, lütfen e-posta adresinizi kontrol edin.");
+                }
+            }).catch(error => {
+                alert("Bağlantı hatası oluştu, lütfen tekrar deneyin.");
+            });
         }
+        form.addEventListener("submit", handleSubmit);
     </script>
 </body>
 </html>
