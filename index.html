@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perch - Mac'iniz İçin Akıllı Çentik</title>
+    <style>
+        /* APPLE TARZI TEMEL AYARLAR */
+        :root {
+            --bg-color: #000000;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --accent: #0071e3;
+            --glass-bg: rgba(25, 25, 25, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); overflow-x: hidden; }
+
+        /* YUMUŞAK GEÇİŞ ANİMASYONLARI */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ÜST MENÜ */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(20px); position: fixed; width: 100%; top: 0; z-index: 100; }
+        .logo-container { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; letter-spacing: 0.5px; }
+        
+        /* ⭐️ PERCH LOGOSU STİLİ */
+        .perch-logo { width: 32px; height: 32px; }
+        
+        .nav-btn { background: var(--text-main); color: var(--bg-color); padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: 500; font-size: 14px; transition: transform 0.2s ease; cursor: pointer; border: none; }
+        .nav-btn:hover { transform: scale(1.05); }
+
+        /* GİRİŞ (HERO) EKRANI */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20px; margin-top: 40px; }
+        .hero h1 { font-size: 80px; font-weight: 700; letter-spacing: -2px; margin-bottom: 10px; background: linear-gradient(180deg, #fff 0%, #a1a1a6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 28px; color: var(--text-muted); font-weight: 500; margin-bottom: 40px; max-width: 600px; }
+        
+        .download-btn { background: var(--accent); color: white; padding: 16px 32px; border-radius: 30px; text-decoration: none; font-size: 18px; font-weight: 600; transition: all 0.3s ease; cursor: pointer; border: none; }
+        .download-btn:hover { background: #0077ED; transform: scale(1.03); box-shadow: 0 10px 20px rgba(0, 113, 227, 0.3); }
+
+        /* ÖZELLİK METİNLERİ (VİDEO OLMADAN) */
+        .feature-section { padding: 80px 20px; max-width: 800px; margin: 0 auto; text-align: center; }
+        .feature-section h2 { font-size: 44px; margin-bottom: 20px; font-weight: 700; letter-spacing: -1px; }
+        .feature-section p { font-size: 22px; color: var(--text-muted); line-height: 1.5; }
+
+        /* ==================================================================== */
+        /* ⭐️ YENİ BETA E-POSTA KAYIT ALANI */
+        /* ==================================================================== */
+        .beta-signup-section {
+            text-align: center; padding: 80px 20px; margin: 50px auto 20px auto; 
+            max-width: 800px; background: rgba(30, 30, 30, 0.4); 
+            border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .beta-signup-section h2 { font-size: 32px; margin-bottom: 12px; font-weight: 600; letter-spacing: -0.5px; }
+        .beta-signup-section p { color: var(--text-muted); font-size: 16px; margin-bottom: 30px; line-height: 1.5; }
+        
+        .email-form { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .email-input {
+            padding: 16px 20px; border-radius: 16px; border: 1.5px solid rgba(255,255,255,0.15);
+            background: rgba(0,0,0,0.5); color: white; width: 320px; font-size: 16px;
+            outline: none; transition: border-color 0.3s;
+        }
+        .email-input:focus { border-color: var(--accent); }
+        .email-input::placeholder { color: rgba(255,255,255,0.3); }
+        
+        .email-submit-btn {
+            background: var(--text-main); color: var(--bg-color); border: none;
+            padding: 16px 28px; border-radius: 16px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: transform 0.2s, background 0.2s;
+        }
+        .email-submit-btn:hover { transform: scale(1.03); background: #ffffff; }
+        
+        .success-message {
+            display: none; color: #32d74b; font-size: 15px; font-weight: 500; margin-top: 15px;
+        }
+
+        footer { text-align: center; padding: 40px 20px 60px 20px; color: var(--text-muted); font-size: 14px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 20px; }
+
+        /* ==================================================================== */
+        /* BETA KEY MODAL (AÇILIR PENCERE) TASARIMI */
+        /* ==================================================================== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        
+        .modal-box {
+            background: rgba(30, 30, 30, 0.8); border: 1px solid rgba(255,255,255,0.15);
+            padding: 40px; border-radius: 24px; text-align: center; max-width: 420px; width: 90%;
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+            position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-box h3 { font-size: 24px; margin-bottom: 12px; font-weight: 600; }
+        .modal-box p { color: var(--text-muted); font-size: 15px; margin-bottom: 25px; line-height: 1.4; }
+        
+        .key-input {
+            width: 100%; padding: 16px; border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.4);
+            color: white; font-size: 18px; font-family: monospace; letter-spacing: 2px;
+            text-align: center; text-transform: uppercase; margin-bottom: 15px;
+            outline: none; transition: border-color 0.2s;
+        }
+        .key-input:focus { border-color: var(--accent); }
+        .key-input::placeholder { color: rgba(255,255,255,0.2); letter-spacing: normal; font-family: -apple-system, sans-serif; font-size: 15px; }
+        
+        .error-msg { color: #ff453a; font-size: 13px; font-weight: 500; margin-top: -5px; margin-bottom: 15px; display: none; }
+        
+        .modal-submit-btn {
+            background: var(--text-main); color: var(--bg-color); border: none;
+            padding: 14px 30px; border-radius: 20px; font-size: 16px; width: 100%;
+            font-weight: 600; cursor: pointer; transition: transform 0.2s;
+        }
+        .modal-submit-btn:hover { transform: scale(1.03); }
+        
+        .close-btn { position: absolute; top: 16px; right: 20px; background: none; border: none; color: var(--text-muted); font-size: 28px; cursor: pointer; line-height: 1; }
+        .close-btn:hover { color: white; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container">
+            <svg class="perch-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <line x1="10" y1="25" x2="90" y2="25" stroke="white" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 30 25 L 30 60 C 30 85, 70 85, 70 65 L 82 58 L 70 52 L 70 25 Z" fill="white"/>
+                <circle cx="60" cy="68" r="3.5" fill="black"/>
+                <path d="M 32 40 C 48 55, 45 75, 34 82" stroke="black" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <line x1="38" y1="52" x2="45" y2="55" stroke="black" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="37" y1="62" x2="45" y2="62" stroke="black" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="38" y1="72" x2="45" y2="69" stroke="black" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            Perch
+        </div>
+        <button class="nav-btn" onclick="openModal()">İndir</button>
+    </nav>
+
+    <section class="hero reveal">
+        <h1>Perch.</h1>
+        <p>Mac'inizin çentiğini canlandırın. Araçlara, medyaya ve dosyalarınıza tek tıklamayla ulaşın.</p>
+        <button class="download-btn" onclick="openModal()">Beta Sürümünü İndir</button>
+    </section>
+
+    <section class="feature-section reveal">
+        <h2>Akıllı Çentik: Perch</h2>
+        <p>Müzik çalar, kamera aynası ve kısayollarınız her zaman elinizin altında. İmlecinizi çentiğe yaklaştırın ve sihrin başlamasına izin verin. Kusursuz bir hitbox deneyimiyle masaüstünüzü asla engellemez.</p>
+    </section>
+
+    <section class="feature-section reveal">
+        <h2>Dosya Depolama: Tepsi</h2>
+        <p>Sürükle, bırak ve sakla. En çok kullandığınız dosyaları elinizin altında tutun veya AirDrop ile anında arkadaşlarınızla paylaşın. Çalışma alanınız hiç bu kadar temiz olmamıştı.</p>
+    </section>
+
+    <section class="beta-signup-section reveal">
+        <h2>Şifreniz yok mu?</h2>
+        <p>Perch şu an sadece davetiyeli kapalı beta aşamasında. <br>Gelişmelerden haberdar olmak ve ilk test edenlerden biri olmak için listeye katılın.</p>
+        
+        <div class="email-form">
+            <input type="email" id="emailInput" class="email-input" placeholder="E-posta adresiniz..." autocomplete="off">
+            <button class="email-submit-btn" onclick="joinWaitlist()">Listeye Katıl</button>
+        </div>
+        <div class="success-message" id="waitlistSuccess">Talebiniz başarıyla alındı. Teşekkürler!</div>
+    </section>
+
+    <footer class="reveal">
+        <p>Perch © 2026. Eğlencesine ve tutkuyla geliştirildi.</p>
+    </footer>
+
+    <div class="modal-overlay" id="betaModal">
+        <div class="modal-box" id="modalBox">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <h3>Kapalı Beta</h3>
+            <p>Perch şu anda geliştirme aşamasındadır. İndirmek için lütfen davet anahtarınızı girin.</p>
+            
+            <input type="text" id="keyInput" class="key-input" placeholder="XXXXX-XXXXX-XXXXX" maxlength="17" autocomplete="off">
+            <div class="error-msg" id="errorMsg">Geçersiz Beta Anahtarı. Lütfen tekrar deneyin.</div>
+            
+            <button class="modal-submit-btn" onclick="checkKey()">Doğrula ve İndir</button>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa Kaydırma Efekti
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) reveals[i].classList.add("active");
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+        
+        // Modal (Şifre Ekranı) İşlemleri
+        function openModal() {
+            document.getElementById('betaModal').classList.add('active');
+            document.getElementById('keyInput').focus();
+        }
+        
+        function closeModal() {
+            document.getElementById('betaModal').classList.remove('active');
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('keyInput').value = '';
+        }
+
+        // Şifre Otomatik Tireleme
+        document.getElementById('keyInput').addEventListener('input', function (e) {
+            let val = e.target.value.replace(/-/g, '').toUpperCase();
+            if (val.length > 5) val = val.slice(0, 5) + '-' + val.slice(5);
+            if (val.length > 11) val = val.slice(0, 11) + '-' + val.slice(11, 16);
+            e.target.value = val;
+        });
+
+        // Şifre Kontrolü
+        function checkKey() {
+            const input = document.getElementById('keyInput').value.trim().toUpperCase();
+            const validKeys = ['SI5RO-4BGDR-2X9PA', 'PERCH-BETA-2026'];
+
+            if (validKeys.includes(input)) {
+                document.getElementById('errorMsg').style.display = 'none';
+                alert("Anahtar onaylandı! Perch indirmesi başlatılıyor...");
+                closeModal();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+                const box = document.getElementById('modalBox');
+                box.classList.remove('shake');
+                void box.offsetWidth;
+                box.classList.add('shake');
+            }
+        }
+
+        // ⭐️ Yeni E-posta Kayıt İşlemi
+        function joinWaitlist() {
+            const emailInput = document.getElementById('emailInput');
+            const successMsg = document.getElementById('waitlistSuccess');
+            
+            if(emailInput.value.trim() !== "" && emailInput.value.includes("@")) {
+                // Şimdilik sadece görsel bir tepki veriyoruz
+                emailInput.style.display = 'none';
+                document.querySelector('.email-submit-btn').style.display = 'none';
+                successMsg.style.display = 'block';
+            } else {
+                alert("Lütfen geçerli bir e-posta adresi girin.");
+            }
+        }
+    </script>
+</body>
+</html>
